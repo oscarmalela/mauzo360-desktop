@@ -23,14 +23,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run ${{ matrix.script }}
         env:
-          # Windows: no certificate of our own yet, so stay unsigned (SmartScreen warning on first run only).
-          # Mac: sign with the Developer ID cert and notarize, so Gatekeeper lets the app auto-update itself.
-          CSC_IDENTITY_AUTO_DISCOVERY: ${{ matrix.os == 'windows-latest' && 'false' || '' }}
-          CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CERT_P12_BASE64 || '' }}
-          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CERT_PASSWORD || '' }}
-          APPLE_ID: ${{ matrix.os == 'macos-latest' && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ matrix.os == 'macos-latest' && secrets.APPLE_TEAM_ID || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
@@ -57,5 +50,5 @@ jobs:
           name: Mauzo360 Desktop ${{ steps.v.outputs.ver }}
           body: |
             Windows: Mauzo360-Setup-*.exe. If SmartScreen appears, click More info, then Run anyway.
-            Mac: arm64.dmg for Apple chip, x64.dmg for Intel. Signed and notarized — just open and drag to Applications.
+            Mac: arm64.dmg for Apple chip, x64.dmg for Intel. First time: right-click the app, then Open.
           files: out/*
