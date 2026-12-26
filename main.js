@@ -36,7 +36,7 @@ async function backgroundCheck() {
     const r = await checkForUpdate();
     if (r.hasUpdate && r.tag !== notifiedTag && Notification.isSupported()) {
       notifiedTag = r.tag;
-      const n = new Notification({ title: 'Mauzo360', body: 'Toleo jipya la programu linapatikana. Bofya kufungua Mipangilio.' });
+      const n = new Notification({ title: 'Mauzo360', body: 'A new version is available. Click to open Settings.' });
       n.on('click', () => openSettings());
       n.show();
     }
@@ -46,7 +46,7 @@ async function backgroundCheck() {
 function openSettings() {
   if (settingsWin) { settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
-    width: 420, height: 480, resizable: false, minimizable: false, maximizable: false, title: 'Mauzo360 — Mipangilio',
+    width: 420, height: 480, resizable: false, minimizable: false, maximizable: false, title: 'Mauzo360 — Settings',
     icon: path.join(__dirname, 'build', 'icon.png'), parent: win || undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -97,17 +97,17 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(mac ? [{ role: 'appMenu' }] : []),
     { label: 'Mauzo360', submenu: [
-      { label: 'Pakia upya', accelerator: 'CmdOrCtrl+R', click: () => win && win.webContents.reload() },
-      { label: 'Chapa ukurasa', accelerator: 'CmdOrCtrl+P', click: () => win && win.webContents.print() },
-      { type: 'separator' }, { label: 'Mipangilio', accelerator: 'CmdOrCtrl+,', click: openSettings },
-      { type: 'separator' }, { role: 'togglefullscreen', label: 'Skrini nzima' }, { type: 'separator' },
-      mac ? { role: 'close', label: 'Funga dirisha' } : { role: 'quit', label: 'Toka' }
+      { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => win && win.webContents.reload() },
+      { label: 'Print page', accelerator: 'CmdOrCtrl+P', click: () => win && win.webContents.print() },
+      { type: 'separator' }, { label: 'Settings', accelerator: 'CmdOrCtrl+,', click: openSettings },
+      { type: 'separator' }, { role: 'togglefullscreen', label: 'Full screen' }, { type: 'separator' },
+      mac ? { role: 'close', label: 'Close window' } : { role: 'quit', label: 'Quit' }
     ] },
-    { role: 'editMenu', label: 'Hariri' },
-    { label: 'Ukubwa', submenu: [{ role: 'zoomIn', label: 'Kuza' }, { role: 'zoomOut', label: 'Punguza' }, { role: 'resetZoom', label: 'Kawaida' }] },
-    { label: 'Msaada', submenu: [
-      { label: 'Tovuti ya Mauzo360', click: () => shell.openExternal(URL_APP) },
-      { label: 'Mipangilio / Kuhusu', click: openSettings }
+    { role: 'editMenu', label: 'Edit' },
+    { label: 'Zoom', submenu: [{ role: 'zoomIn', label: 'Zoom in' }, { role: 'zoomOut', label: 'Zoom out' }, { role: 'resetZoom', label: 'Reset' }] },
+    { label: 'Help', submenu: [
+      { label: 'Mauzo360 website', click: () => shell.openExternal(URL_APP) },
+      { label: 'Settings / About', click: openSettings }
     ] }
   ]));
   create();

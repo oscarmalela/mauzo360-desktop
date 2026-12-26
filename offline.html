@@ -1,5 +1,5 @@
-<!doctype html><html lang="sw"><head><meta charset="utf-8"><title>Mauzo360</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mauzo360</title>
 <style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f4f7f7;color:#0e4f55;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}
 .b{max-width:380px;padding:32px}h2{margin:0 0 8px}p{color:#456;line-height:1.5}button{margin-top:16px;padding:12px 22px;font-size:16px;border:0;border-radius:10px;background:#0e4f55;color:#fff;cursor:pointer}</style></head>
-<body><div class="b"><h2>Hakuna intaneti</h2><p>Mauzo360 inahitaji intaneti kufanya kazi. Hakikisha umeunganishwa kisha jaribu tena.</p><button id="r">Jaribu tena</button></div>
+<body><div class="b"><h2>No internet connection</h2><p>Mauzo360 needs the internet to work. Check your connection, then try again.</p><button id="r">Try again</button></div>
 <script>const u=new URLSearchParams(location.search).get('u')||'https://www.flxmauzo360.co.tz';document.getElementById('r').onclick=()=>{location.href=u};setInterval(()=>{fetch(u,{mode:'no-cors'}).then(()=>{location.href=u}).catch(()=>{})},5000);</script></body></html>

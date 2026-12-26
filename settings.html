@@ -1,4 +1,4 @@
-<!doctype html><html lang="sw"><head><meta charset="utf-8"><title>Mipangilio</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Settings</title>
 <style>
   :root{color-scheme:light}
   *{box-sizing:border-box}
@@ -19,42 +19,42 @@
 <body>
   <img class="icon" src="build/icon.png" alt="">
   <h1 id="name">Mauzo360</h1>
-  <p class="ver" id="ver">Toleo …</p>
+  <p class="ver" id="ver">Version …</p>
   <div class="row">
-    <button class="primary" id="chk">Angalia masasisho</button>
-    <button id="reload">Pakia upya programu</button>
-    <button id="web">Fungua tovuti ya Mauzo360</button>
+    <button class="primary" id="chk">Check for updates</button>
+    <button id="reload">Reload app</button>
+    <button id="web">Open Mauzo360 website</button>
   </div>
   <div id="status"></div>
-  <div class="net"><span class="dot" id="dot"></span><span id="nettxt">Inaangalia mtandao…</span></div>
+  <div class="net"><span class="dot" id="dot"></span><span id="nettxt">Checking network…</span></div>
 <script>
   const $ = s => document.querySelector(s);
   (async () => {
     const info = await window.mauzoSettings.info();
     $('#name').textContent = info.name;
-    $('#ver').textContent = 'Toleo ' + info.version;
+    $('#ver').textContent = 'Version ' + info.version;
   })();
   function setStatus(cls, html) { const s = $('#status'); s.className = cls; s.innerHTML = html; }
   function netState() {
     const on = navigator.onLine;
     $('#dot').className = 'dot ' + (on ? 'on' : 'off');
-    $('#nettxt').textContent = on ? 'Mtandaoni' : 'Hakuna mtandao';
+    $('#nettxt').textContent = on ? 'Online' : 'No internet connection';
     return on;
   }
   netState();
   window.addEventListener('online', netState);
   window.addEventListener('offline', netState);
   $('#chk').onclick = async () => {
-    if (!netState()) { setStatus('err', 'Unahitaji mtandao kuangalia masasisho.'); return; }
-    $('#chk').disabled = true; setStatus('', 'Inaangalia…');
+    if (!netState()) { setStatus('err', 'You need an internet connection to check for updates.'); return; }
+    $('#chk').disabled = true; setStatus('', 'Checking…');
     const r = await window.mauzoSettings.checkForUpdates();
     $('#chk').disabled = false;
-    if (r && r.error) { setStatus('err', 'Imeshindikana kuangalia masasisho. Jaribu tena baadaye.'); return; }
+    if (r && r.error) { setStatus('err', 'Could not check for updates. Try again later.'); return; }
     if (r && r.hasUpdate) {
-      setStatus('new', 'Toleo jipya linapatikana (' + r.tag + ').<br><button class="primary" id="dl" style="margin-top:8px">Pakua toleo jipya</button>');
+      setStatus('new', 'A new version is available (' + r.tag + ').<br><button class="primary" id="dl" style="margin-top:8px">Download the new version</button>');
       $('#dl').onclick = () => window.mauzoSettings.openDownloadPage();
     } else {
-      setStatus('ok', 'Unatumia toleo la hivi punde.');
+      setStatus('ok', 'You\u2019re on the latest version.');
     }
   };
   $('#reload').onclick = () => window.mauzoSettings.reloadApp();
