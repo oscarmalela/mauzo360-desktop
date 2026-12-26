@@ -78,8 +78,16 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.business",
-      "identity": null,
-      "artifactName": "Mauzo360-${arch}.${ext}"
+      "artifactName": "Mauzo360-${arch}.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Mauzo360 uses the camera to scan QR codes and take photos for stock, clinic and other business records.",
+        "NSMicrophoneUsageDescription": "Mauzo360 does not record audio; this is only requested alongside camera access.",
+        "NSLocationWhenInUseUsageDescription": "Mauzo360 uses your location only to confirm staff attendance check-ins."
+      }
     }
   },
   "dependencies": {
