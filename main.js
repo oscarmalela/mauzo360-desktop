@@ -1,5 +1,5 @@
 // Mauzo360 desktop: a window around the live system, so the shop gets an icon, its own window, receipts printing and updates by themselves
-const { app, BrowserWindow, Menu, shell, session, dialog, ipcMain, Notification } = require('electron');
+const { app, BrowserWindow, Menu, shell, session, dialog, ipcMain, Notification, screen } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
@@ -17,13 +17,50 @@ let restartTimer = null;
 function sendUpdateStatus() { settingsWin && settingsWin.webContents.send('update-status', updateStatus); }
 function notifyOnce(body) { if (Notification.isSupported()) { const n = new Notification({ title: 'Mauzo360', body }); n.on('click', () => openSettings()); n.show(); } }
 
+// ---------- small on-screen toast: shows the live download percentage, automatically, with no window to open ----------
+let toastWin = null, toastHideTimer = null, lastToast = null;
+function toastSend(state, data) {
+  lastToast = { state, data };
+  toastWin && !toastWin.isDestroyed() && toastWin.webContents.send('toast-state', state, data);
+}
+function openToast() {
+  if (toastWin) return;
+  const area = screen.getPrimaryDisplay().workArea;
+  const W = 300, H = 76;
+  toastWin = new BrowserWindow({
+    width: W, height: H, x: area.x + area.width - W - 16, y: area.y + area.height - H - 16,
+    frame: false, resizable: false, movable: false, minimizable: false, maximizable: false, closable: false,
+    alwaysOnTop: true, skipTaskbar: true, transparent: true, hasShadow: false, focusable: false, show: false,
+    webPreferences: { preload: path.join(__dirname, 'toast-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  toastWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  toastWin.loadFile(path.join(__dirname, 'update-toast.html'));
+  toastWin.once('ready-to-show', () => toastWin && toastWin.showInactive());
+  // the page's own listener may not be wired up yet when the first status arrives — replay it once loaded
+  toastWin.webContents.on('did-finish-load', () => { if (lastToast && toastWin) toastWin.webContents.send('toast-state', lastToast.state, lastToast.data); });
+  toastWin.on('closed', () => { toastWin = null; });
+}
+function closeToastSoon(ms) {
+  clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => { if (toastWin && !toastWin.isDestroyed()) toastWin.close(); }, ms);
+}
+
 autoUpdater.on('checking-for-update', () => { updateStatus = { state: 'checking' }; sendUpdateStatus(); });
 autoUpdater.on('update-not-available', () => { updateStatus = { state: 'not-available' }; sendUpdateStatus(); });
-autoUpdater.on('update-available', info => { updateStatus = { state: 'available', version: info.version }; sendUpdateStatus(); });
-autoUpdater.on('download-progress', p => { updateStatus = { state: 'downloading', percent: Math.round(p.percent || 0) }; sendUpdateStatus(); });
+autoUpdater.on('update-available', info => {
+  updateStatus = { state: 'available', version: info.version };
+  sendUpdateStatus();
+  clearTimeout(toastHideTimer); openToast(); toastSend('available', { version: info.version });
+});
+autoUpdater.on('download-progress', p => {
+  updateStatus = { state: 'downloading', percent: Math.round(p.percent || 0) };
+  sendUpdateStatus();
+  openToast(); toastSend('downloading', { percent: Math.round(p.percent || 0) });
+});
 autoUpdater.on('update-downloaded', info => {
   updateStatus = { state: 'downloaded', version: info.version, restartIn: RESTART_DELAY_MS };
   sendUpdateStatus();
+  openToast(); toastSend('downloaded', { version: info.version });
   notifyOnce(`Version ${info.version} has downloaded. Mauzo360 will restart in a few seconds to finish installing it.`);
   clearTimeout(restartTimer);
   restartTimer = setTimeout(() => autoUpdater.quitAndInstall(), RESTART_DELAY_MS);
@@ -33,6 +70,7 @@ autoUpdater.on('error', err => {
   // version they have — they can still get the next one the normal way from the download page as a fallback
   updateStatus = { state: 'error', message: String((err && err.message) || err) };
   sendUpdateStatus();
+  if (toastWin) { toastSend('error'); closeToastSoon(6000); }
 });
 function backgroundCheck() { autoUpdater.checkForUpdates().catch(() => { /* offline, or GitHub unreachable right now — try again next time */ }); }
 

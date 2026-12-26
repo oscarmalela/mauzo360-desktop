@@ -1,7 +1,7 @@
 {
   "name": "mauzo360-desktop",
   "productName": "Mauzo360",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Mauzo360 desktop app for Windows and Mac",
   "author": "FLX <info@flxmauzo360.co.tz>",
   "main": "main.js",
@@ -33,8 +33,10 @@
     "files": [
       "main.js",
       "preload.js",
+      "toast-preload.js",
       "offline.html",
       "settings.html",
+      "update-toast.html",
       "package.json",
       "build/icon.png"
     ],
