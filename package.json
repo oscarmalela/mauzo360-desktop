@@ -20,7 +20,7 @@
     "productName": "Mauzo360",
     "copyright": "FLX",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "offline.html", "package.json"],
+    "files": ["main.js", "preload.js", "offline.html", "settings.html", "package.json", "build/icon.png"],
     "afterPack": "scripts/after-pack.js",
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
     "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "artifactName": "Mauzo360-Setup.${ext}" },

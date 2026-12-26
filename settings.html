@@ -1,0 +1,63 @@
+<!doctype html><html lang="sw"><head><meta charset="utf-8"><title>Mipangilio</title>
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,Segoe UI,system-ui,Arial,sans-serif;background:#fff;color:#14201f;margin:0;padding:28px 24px;text-align:center;-webkit-user-select:none;user-select:none}
+  .icon{width:72px;height:72px;border-radius:16px;margin:0 auto 14px;display:block}
+  h1{font-size:18px;margin:0 0 2px;font-weight:700}
+  .ver{color:#6b7a79;font-size:13px;margin:0 0 20px}
+  .row{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  button{font:inherit;font-size:14px;padding:10px 16px;border-radius:10px;border:1px solid #d8e0df;background:#f4f7f7;color:#14201f;cursor:pointer}
+  button.primary{background:#0e4f55;color:#fff;border-color:#0e4f55}
+  button:disabled{opacity:.6;cursor:default}
+  #status{min-height:40px;font-size:13px;color:#456;margin-top:14px;line-height:1.5}
+  #status.ok{color:#0e7a4a}#status.new{color:#9a5b00}#status.err{color:#9a2b2b}
+  .net{font-size:12px;margin-top:18px;color:#8a9492}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#9aa;}
+  .dot.on{background:#1aa860}.dot.off{background:#c23}
+</style></head>
+<body>
+  <img class="icon" src="build/icon.png" alt="">
+  <h1 id="name">Mauzo360</h1>
+  <p class="ver" id="ver">Toleo …</p>
+  <div class="row">
+    <button class="primary" id="chk">Angalia masasisho</button>
+    <button id="reload">Pakia upya programu</button>
+    <button id="web">Fungua tovuti ya Mauzo360</button>
+  </div>
+  <div id="status"></div>
+  <div class="net"><span class="dot" id="dot"></span><span id="nettxt">Inaangalia mtandao…</span></div>
+<script>
+  const $ = s => document.querySelector(s);
+  (async () => {
+    const info = await window.mauzoSettings.info();
+    $('#name').textContent = info.name;
+    $('#ver').textContent = 'Toleo ' + info.version;
+  })();
+  function setStatus(cls, html) { const s = $('#status'); s.className = cls; s.innerHTML = html; }
+  function netState() {
+    const on = navigator.onLine;
+    $('#dot').className = 'dot ' + (on ? 'on' : 'off');
+    $('#nettxt').textContent = on ? 'Mtandaoni' : 'Hakuna mtandao';
+    return on;
+  }
+  netState();
+  window.addEventListener('online', netState);
+  window.addEventListener('offline', netState);
+  $('#chk').onclick = async () => {
+    if (!netState()) { setStatus('err', 'Unahitaji mtandao kuangalia masasisho.'); return; }
+    $('#chk').disabled = true; setStatus('', 'Inaangalia…');
+    const r = await window.mauzoSettings.checkForUpdates();
+    $('#chk').disabled = false;
+    if (r && r.error) { setStatus('err', 'Imeshindikana kuangalia masasisho. Jaribu tena baadaye.'); return; }
+    if (r && r.hasUpdate) {
+      setStatus('new', 'Toleo jipya linapatikana (' + r.tag + ').<br><button class="primary" id="dl" style="margin-top:8px">Pakua toleo jipya</button>');
+      $('#dl').onclick = () => window.mauzoSettings.openDownloadPage();
+    } else {
+      setStatus('ok', 'Unatumia toleo la hivi punde.');
+    }
+  };
+  $('#reload').onclick = () => window.mauzoSettings.reloadApp();
+  $('#web').onclick = () => window.mauzoSettings.openDownloadPage();
+</script>
+</body></html>
