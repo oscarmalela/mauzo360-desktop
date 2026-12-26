@@ -5,6 +5,9 @@ contextBridge.exposeInMainWorld('mauzoDesktop', { platform: process.platform });
 contextBridge.exposeInMainWorld('mauzoSettings', {
   info: () => ipcRenderer.invoke('settings:info'),
   checkForUpdates: () => ipcRenderer.invoke('settings:check-updates'),
+  getUpdateStatus: () => ipcRenderer.invoke('settings:update-status'),
+  installNow: () => ipcRenderer.invoke('settings:install-now'),
   openDownloadPage: () => ipcRenderer.invoke('settings:open-download'),
   reloadApp: () => ipcRenderer.invoke('settings:reload-app'),
+  onUpdateStatus: cb => ipcRenderer.on('update-status', (_e, status) => cb(status)),
 });

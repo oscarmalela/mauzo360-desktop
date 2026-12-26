@@ -1,7 +1,7 @@
 {
   "name": "mauzo360-desktop",
   "productName": "Mauzo360",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Mauzo360 desktop app for Windows and Mac",
   "author": "FLX <info@flxmauzo360.co.tz>",
   "main": "main.js",
@@ -19,11 +19,68 @@
     "appId": "tz.co.flxmauzo360.desktop",
     "productName": "Mauzo360",
     "copyright": "FLX",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "offline.html", "settings.html", "package.json", "build/icon.png"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "oscarmalela",
+        "repo": "mauzo360-desktop"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "settings.html",
+      "package.json",
+      "build/icon.png"
+    ],
     "afterPack": "scripts/after-pack.js",
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "artifactName": "Mauzo360-Setup.${ext}" },
-    "mac": { "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }], "icon": "build/icon.png", "category": "public.app-category.business", "identity": null, "artifactName": "Mauzo360-${arch}.${ext}" }
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Mauzo360-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "identity": null,
+      "artifactName": "Mauzo360-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

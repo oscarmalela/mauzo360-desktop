@@ -12,6 +12,8 @@
   button:disabled{opacity:.6;cursor:default}
   #status{min-height:40px;font-size:13px;color:#456;margin-top:14px;line-height:1.5}
   #status.ok{color:#0e7a4a}#status.new{color:#9a5b00}#status.err{color:#9a2b2b}
+  .bar{height:6px;border-radius:4px;background:#e3e8e6;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#0e7a4a;width:0%;transition:width .3s}
   .net{font-size:12px;margin-top:18px;color:#8a9492}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:#9aa;}
   .dot.on{background:#1aa860}.dot.off{background:#c23}
@@ -33,6 +35,7 @@
     const info = await window.mauzoSettings.info();
     $('#name').textContent = info.name;
     $('#ver').textContent = 'Version ' + info.version;
+    render(await window.mauzoSettings.getUpdateStatus());
   })();
   function setStatus(cls, html) { const s = $('#status'); s.className = cls; s.innerHTML = html; }
   function netState() {
@@ -44,18 +47,31 @@
   netState();
   window.addEventListener('online', netState);
   window.addEventListener('offline', netState);
+
+  // Updates now happen by themselves: once a new version is found it downloads quietly in the background,
+  // then the app restarts on its own to finish installing it — nothing to download or run by hand.
+  function render(r) {
+    if (!r) return;
+    if (r.state === 'checking') { setStatus('', 'Checking…'); $('#chk').disabled = true; }
+    else if (r.state === 'available') { setStatus('new', 'Update found (v' + r.version + ') — downloading…'); $('#chk').disabled = true; }
+    else if (r.state === 'downloading') { setStatus('new', 'Downloading the update… ' + (r.percent || 0) + '%<div class="bar"><i style="width:' + (r.percent || 0) + '%"></i></div>'); $('#chk').disabled = true; }
+    else if (r.state === 'downloaded') {
+      setStatus('new', 'Update v' + r.version + ' downloaded. Restarting to finish installing in a few seconds…<br><button class="primary" id="now" style="margin-top:8px">Restart now</button>');
+      $('#chk').disabled = false;
+      $('#now').onclick = () => window.mauzoSettings.installNow();
+    }
+    else if (r.state === 'not-available') { setStatus('ok', 'You\u2019re on the latest version.'); $('#chk').disabled = false; }
+    else if (r.state === 'error') {
+      setStatus('err', 'Could not update automatically this time.<br><button id="dl" style="margin-top:8px">Download the latest version</button>');
+      $('#chk').disabled = false;
+      $('#dl').onclick = () => window.mauzoSettings.openDownloadPage();
+    }
+    else { setStatus('', ''); $('#chk').disabled = false; }
+  }
+  window.mauzoSettings.onUpdateStatus(render);
   $('#chk').onclick = async () => {
     if (!netState()) { setStatus('err', 'You need an internet connection to check for updates.'); return; }
-    $('#chk').disabled = true; setStatus('', 'Checking…');
-    const r = await window.mauzoSettings.checkForUpdates();
-    $('#chk').disabled = false;
-    if (r && r.error) { setStatus('err', 'Could not check for updates. Try again later.'); return; }
-    if (r && r.hasUpdate) {
-      setStatus('new', 'A new version is available (' + r.tag + ').<br><button class="primary" id="dl" style="margin-top:8px">Download the new version</button>');
-      $('#dl').onclick = () => window.mauzoSettings.openDownloadPage();
-    } else {
-      setStatus('ok', 'You\u2019re on the latest version.');
-    }
+    render(await window.mauzoSettings.checkForUpdates());
   };
   $('#reload').onclick = () => window.mauzoSettings.reloadApp();
   $('#web').onclick = () => window.mauzoSettings.openDownloadPage();

@@ -1,47 +1,40 @@
 // Mauzo360 desktop: a window around the live system, so the shop gets an icon, its own window, receipts printing and updates by themselves
 const { app, BrowserWindow, Menu, shell, session, dialog, ipcMain, Notification } = require('electron');
-const https = require('https');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
 const URL_APP = process.env.MAUZO_URL || 'https://www.flxmauzo360.co.tz';
 const ORIGIN = new URL(URL_APP).origin;
-const REPO = 'oscarmalela/mauzo360-desktop'; // where new installers get published; see .github/workflows/build.yml
 let win = null, settingsWin = null;
 
-// compares two "1.2.3"-style versions; >0 means a is newer than b
-function cmpVer(a, b) {
-  const pa = String(a).replace(/^v/, '').split('.').map(Number), pb = String(b).replace(/^v/, '').split('.').map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
-  return 0;
-}
-// asks GitHub (no login needed, it's a public repo) what the newest published installer is
-function latestRelease() {
-  return new Promise((resolve, reject) => {
-    const req = https.get(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'User-Agent': 'Mauzo360-Desktop', Accept: 'application/vnd.github+json' }, timeout: 10000 }, res => {
-      if (res.statusCode !== 200) { res.resume(); return reject(new Error('status ' + res.statusCode)); }
-      let body = ''; res.on('data', c => body += c); res.on('end', () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
-    });
-    req.on('timeout', () => req.destroy(new Error('timeout'))); req.on('error', reject);
-  });
-}
-// true (and the newer tag) when a newer installer than the one running now has been published
-async function checkForUpdate() {
-  const rel = await latestRelease();
-  const tag = String(rel.tag_name || '').trim();
-  return { hasUpdate: tag && cmpVer(tag, app.getVersion()) > 0, tag, notes: rel.body || '' };
-}
-let notifiedTag = null; // so the quiet background check doesn't nag about the same release twice
-async function backgroundCheck() {
-  try {
-    const r = await checkForUpdate();
-    if (r.hasUpdate && r.tag !== notifiedTag && Notification.isSupported()) {
-      notifiedTag = r.tag;
-      const n = new Notification({ title: 'Mauzo360', body: 'A new version is available. Click to open Settings.' });
-      n.on('click', () => openSettings());
-      n.show();
-    }
-  } catch (_) { /* offline, or GitHub unreachable right now — try again next time */ }
-}
+// ---------- updates: fully automatic — downloads in the background and restarts itself to finish installing ----------
+autoUpdater.autoDownload = true; // start pulling an update down as soon as one is found, no "go to the website" step
+autoUpdater.autoInstallOnAppQuit = true; // if it's ready and the shop just closes the app normally, apply it then
+const RESTART_DELAY_MS = 20000; // give the cashier a few seconds' notice before the app restarts itself
+let updateStatus = { state: 'idle' }; // idle | checking | available | downloading | downloaded | not-available | error
+let restartTimer = null;
+
+function sendUpdateStatus() { settingsWin && settingsWin.webContents.send('update-status', updateStatus); }
+function notifyOnce(body) { if (Notification.isSupported()) { const n = new Notification({ title: 'Mauzo360', body }); n.on('click', () => openSettings()); n.show(); } }
+
+autoUpdater.on('checking-for-update', () => { updateStatus = { state: 'checking' }; sendUpdateStatus(); });
+autoUpdater.on('update-not-available', () => { updateStatus = { state: 'not-available' }; sendUpdateStatus(); });
+autoUpdater.on('update-available', info => { updateStatus = { state: 'available', version: info.version }; sendUpdateStatus(); });
+autoUpdater.on('download-progress', p => { updateStatus = { state: 'downloading', percent: Math.round(p.percent || 0) }; sendUpdateStatus(); });
+autoUpdater.on('update-downloaded', info => {
+  updateStatus = { state: 'downloaded', version: info.version, restartIn: RESTART_DELAY_MS };
+  sendUpdateStatus();
+  notifyOnce(`Version ${info.version} has downloaded. Mauzo360 will restart in a few seconds to finish installing it.`);
+  clearTimeout(restartTimer);
+  restartTimer = setTimeout(() => autoUpdater.quitAndInstall(), RESTART_DELAY_MS);
+});
+autoUpdater.on('error', err => {
+  // common on an unsigned Mac build: the OS won't let an unsigned update verify itself, so the shop keeps the
+  // version they have — they can still get the next one the normal way from the download page as a fallback
+  updateStatus = { state: 'error', message: String((err && err.message) || err) };
+  sendUpdateStatus();
+});
+function backgroundCheck() { autoUpdater.checkForUpdates().catch(() => { /* offline, or GitHub unreachable right now — try again next time */ }); }
 
 function openSettings() {
   if (settingsWin) { settingsWin.focus(); return; }
@@ -56,7 +49,9 @@ function openSettings() {
 }
 
 ipcMain.handle('settings:info', () => ({ name: 'Mauzo360', version: app.getVersion(), url: URL_APP }));
-ipcMain.handle('settings:check-updates', async () => { try { return await checkForUpdate(); } catch (e) { return { error: String(e.message || e) }; } });
+ipcMain.handle('settings:check-updates', () => { backgroundCheck(); return updateStatus; });
+ipcMain.handle('settings:update-status', () => updateStatus);
+ipcMain.handle('settings:install-now', () => { clearTimeout(restartTimer); autoUpdater.quitAndInstall(); });
 ipcMain.handle('settings:open-download', () => shell.openExternal(URL_APP.replace(/\/$/, '') + '/download.html'));
 ipcMain.handle('settings:reload-app', () => { if (win) win.webContents.reload(); });
 
