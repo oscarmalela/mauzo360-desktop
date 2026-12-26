@@ -1,7 +1,7 @@
 {
   "name": "mauzo360-desktop",
   "productName": "Mauzo360",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Mauzo360 desktop app for Windows and Mac",
   "author": "FLX <info@flxmauzo360.co.tz>",
   "main": "main.js",
@@ -23,7 +23,7 @@
     "files": ["main.js", "preload.js", "offline.html", "package.json"],
     "afterPack": "scripts/after-pack.js",
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "artifactName": "Mauzo360-Setup-${version}.${ext}" },
-    "mac": { "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }], "icon": "build/icon.png", "category": "public.app-category.business", "identity": null, "artifactName": "Mauzo360-${version}-${arch}.${ext}" }
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "artifactName": "Mauzo360-Setup.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }], "icon": "build/icon.png", "category": "public.app-category.business", "identity": null, "artifactName": "Mauzo360-${arch}.${ext}" }
   }
 }

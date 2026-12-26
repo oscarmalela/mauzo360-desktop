@@ -4,9 +4,9 @@ Desktop app for Mauzo360 (Windows and Mac). It opens https://www.flxmauzo360.co.
 
 ## Download
 Go to **Releases** (right side of this page) and download:
-- **Windows:** `Mauzo360-Setup-*.exe`
-- **Mac with Apple chip (M1/M2/M3/M4):** `Mauzo360-*-arm64.dmg`
-- **Mac with Intel chip:** `Mauzo360-*-x64.dmg`
+- **Windows:** `Mauzo360-Setup.exe`
+- **Mac with Apple chip (M1/M2/M3/M4):** `Mauzo360-arm64.dmg`
+- **Mac with Intel chip:** `Mauzo360-x64.dmg`
 
 ## The app is not signed (no paid certificate)
 - **Windows:** SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**.
